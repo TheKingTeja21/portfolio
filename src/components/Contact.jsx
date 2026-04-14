@@ -1,50 +1,78 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
+import emailjs from '@emailjs/browser';
 import './Contact.css';
 
+// ── Your real contact details ──────────────────────────────
 const CONTACT_INFO = [
   {
     icon: '📧',
     label: 'Email',
-    value: 'saihanu.chikatipalli@gmail.com',
-    href: 'mailto:saihanu.chikatipalli@gmail.com',
+    value: 'goodboyteja07@gmail.com',
+    href: 'mailto:goodboyteja07@gmail.com',
     color: 'cyan',
   },
   {
     icon: '💼',
     label: 'LinkedIn',
-    value: 'linkedin.com/in/sai-hanumateja',
-    href: 'https://linkedin.com/in/sai-hanumateja',
+    value: 'linkedin.com/in/teja-goodboy',
+    href: 'https://www.linkedin.com/in/teja-goodboy-b55243353/',
     color: 'blue',
   },
   {
     icon: '🐙',
     label: 'GitHub',
-    value: 'github.com/saihanumateja',
-    href: 'https://github.com/saihanumateja',
+    value: 'github.com/TheKingTeja21',
+    href: 'https://github.com/TheKingTeja21',
     color: 'purple',
   },
   {
     icon: '📱',
-    label: 'WhatsApp',
-    value: '+91 98765 43210',
-    href: 'https://wa.me/919876543210',
+    label: 'WhatsApp / Call',
+    value: '+91 99854 70971',
+    href: 'https://wa.me/919985470971',
     color: 'green',
   },
 ];
 
+// ── EmailJS IDs — fill these after creating your free account ──
+// 1. Sign up at https://www.emailjs.com/
+// 2. Add Gmail as a service  → copy Service ID below
+// 3. Create an Email Template → copy Template ID below
+// 4. Get your Public Key      → copy below
+const EMAILJS_SERVICE_ID  = 'YOUR_SERVICE_ID';   // e.g. 'service_abc123'
+const EMAILJS_TEMPLATE_ID = 'YOUR_TEMPLATE_ID';  // e.g. 'template_xyz456'
+const EMAILJS_PUBLIC_KEY  = 'YOUR_PUBLIC_KEY';   // e.g. 'A1B2C3D4E5F6G7H8'
+
 const Contact = () => {
-  const [formData, setFormData] = useState({ name: '', email: '', service: '', message: '' });
+  const formRef = useRef(null);
+  const [formData, setFormData] = useState({
+    from_name: '',
+    from_email: '',
+    service: '',
+    message: '',
+  });
   const [status, setStatus] = useState(null); // 'sending' | 'sent' | 'error'
 
-  const handleChange = e => setFormData(f => ({ ...f, [e.target.name]: e.target.value }));
+  const handleChange = e =>
+    setFormData(f => ({ ...f, [e.target.name]: e.target.value }));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setStatus('sending');
-    // Simulate async submission
-    await new Promise(res => setTimeout(res, 1500));
-    setStatus('sent');
-    setFormData({ name: '', email: '', service: '', message: '' });
+
+    try {
+      await emailjs.sendForm(
+        EMAILJS_SERVICE_ID,
+        EMAILJS_TEMPLATE_ID,
+        formRef.current,
+        EMAILJS_PUBLIC_KEY,
+      );
+      setStatus('sent');
+      setFormData({ from_name: '', from_email: '', service: '', message: '' });
+    } catch (err) {
+      console.error('EmailJS error:', err);
+      setStatus('error');
+    }
   };
 
   return (
@@ -63,7 +91,7 @@ const Contact = () => {
         </div>
 
         <div className="contact__grid">
-          {/* Left: Info */}
+          {/* ── Left: Info ── */}
           <div className="contact__info">
             <div className="contact__intro glass-card">
               <h3 className="contact__intro-title">Why Hire Me?</h3>
@@ -84,10 +112,10 @@ const Contact = () => {
                 <a
                   key={info.label}
                   href={info.href}
-                  target="_blank"
+                  target={info.href.startsWith('mailto') ? '_self' : '_blank'}
                   rel="noopener noreferrer"
                   className={`contact__link glass-card color-${info.color}`}
-                  id={`contact-${info.label.toLowerCase()}`}
+                  id={`contact-${info.label.toLowerCase().replace(/\s/g, '-')}`}
                 >
                   <span className="contact__link-icon">{info.icon}</span>
                   <div>
@@ -109,44 +137,51 @@ const Contact = () => {
             </div>
           </div>
 
-          {/* Right: Form */}
+          {/* ── Right: Form ── */}
           <div className="contact__form-wrap">
             <div className="contact__form-card glass-card">
               <h3 className="contact__form-title">Send a Message</h3>
-              <p className="contact__form-sub">Fill in the details and I'll get back to you ASAP.</p>
+              <p className="contact__form-sub">
+                Fill in the details — your message lands straight in my Gmail inbox!
+              </p>
 
               {status === 'sent' ? (
                 <div className="contact__success">
                   <span className="contact__success-icon">🚀</span>
                   <h4>Message Sent Successfully!</h4>
-                  <p>Thanks for reaching out, I'll reply within 24 hours.</p>
+                  <p>Thanks for reaching out! I'll reply within 24 hours to <strong>{formData.from_email || 'your email'}</strong>.</p>
                   <button className="btn btn-outline" onClick={() => setStatus(null)}>
                     Send Another
                   </button>
                 </div>
               ) : (
-                <form className="contact__form" onSubmit={handleSubmit} id="contact-form">
+                <form
+                  ref={formRef}
+                  className="contact__form"
+                  onSubmit={handleSubmit}
+                  id="contact-form"
+                >
                   <div className="contact__form-row">
                     <div className="contact__field">
-                      <label htmlFor="name">Your Name *</label>
+                      <label htmlFor="from_name">Your Name *</label>
                       <input
                         type="text"
-                        id="name"
-                        name="name"
+                        id="from_name"
+                        name="from_name"
                         placeholder="John Doe"
-                        value={formData.name}
+                        value={formData.from_name}
                         onChange={handleChange}
                         required
                       />
                     </div>
                     <div className="contact__field">
-                      <label htmlFor="email">Email Address *</label>
+                      <label htmlFor="from_email">Email Address *</label>
                       <input
                         type="email"
-                        id="email"
-                        name="email"
+                        id="from_email"
+                        name="from_email"
                         placeholder="john@example.com"
-                        value={formData.email}
+                        value={formData.from_email}
                         onChange={handleChange}
                         required
                       />
@@ -155,15 +190,21 @@ const Contact = () => {
 
                   <div className="contact__field">
                     <label htmlFor="service">Service Needed</label>
-                    <select id="service" name="service" value={formData.service} onChange={handleChange}>
+                    <select
+                      id="service"
+                      name="service"
+                      value={formData.service}
+                      onChange={handleChange}
+                    >
                       <option value="">Select a service...</option>
-                      <option value="web-dev">Website Development</option>
-                      <option value="security">Web Security / VAPT</option>
-                      <option value="bugfix">Bug Fixing & Optimization</option>
-                      <option value="custom-app">Custom Web App</option>
-                      <option value="uiux">UI/UX Design</option>
-                      <option value="mobile">Mobile Repair</option>
-                      <option value="other">Other / Discuss</option>
+                      <option value="Website Development">Website Development</option>
+                      <option value="Web Security / VAPT">Web Security / VAPT</option>
+                      <option value="Bug Fixing & Optimization">Bug Fixing &amp; Optimization</option>
+                      <option value="Custom Web App">Custom Web App</option>
+                      <option value="App Development">App Development</option>
+                      <option value="UI/UX Design">UI/UX Design</option>
+                      <option value="Mobile Repair">Mobile Repair</option>
+                      <option value="Other / Discuss">Other / Discuss</option>
                     </select>
                   </div>
 
@@ -180,6 +221,13 @@ const Contact = () => {
                     />
                   </div>
 
+                  {status === 'error' && (
+                    <div className="contact__error">
+                      ⚠️ Something went wrong. Please email me directly at{' '}
+                      <a href="mailto:goodboyteja07@gmail.com">goodboyteja07@gmail.com</a>
+                    </div>
+                  )}
+
                   <button
                     type="submit"
                     className="btn btn-primary contact__submit"
@@ -187,9 +235,7 @@ const Contact = () => {
                     id="contact-submit-btn"
                   >
                     {status === 'sending' ? (
-                      <>
-                        <span className="contact__spinner" /> Sending...
-                      </>
+                      <><span className="contact__spinner" /> Sending to Gmail...</>
                     ) : (
                       '🚀 Send Message'
                     )}

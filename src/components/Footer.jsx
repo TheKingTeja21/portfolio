@@ -22,10 +22,10 @@ const Footer = () => {
             </p>
             <div className="footer__socials">
               {[
-                { label: 'GH', href: 'https://github.com/saihanumateja', title: 'GitHub' },
-                { label: 'LI', href: 'https://linkedin.com/in/sai-hanumateja', title: 'LinkedIn' },
-                { label: 'EM', href: 'mailto:saihanu.chikatipalli@gmail.com', title: 'Email' },
-                { label: 'WA', href: 'https://wa.me/919876543210', title: 'WhatsApp' },
+                { label: 'GH', href: 'https://github.com/TheKingTeja21', title: 'GitHub' },
+                { label: 'LI', href: 'https://www.linkedin.com/in/teja-goodboy-b55243353/', title: 'LinkedIn' },
+                { label: 'EM', href: 'mailto:goodboyteja07@gmail.com', title: 'Email' },
+                { label: 'WA', href: 'https://wa.me/919985470971', title: 'WhatsApp' },
               ].map(s => (
                 <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" className="footer__social" title={s.title}>
                   {s.label}
@@ -57,10 +57,10 @@ const Footer = () => {
           <div className="footer__links-group">
             <h4>Contact</h4>
             <ul>
-              <li><a href="mailto:saihanu.chikatipalli@gmail.com">📧 Email Me</a></li>
-              <li><a href="https://wa.me/919876543210" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a></li>
-              <li><a href="https://linkedin.com" target="_blank" rel="noopener noreferrer">💼 LinkedIn</a></li>
-              <li><a href="https://github.com" target="_blank" rel="noopener noreferrer">🐙 GitHub</a></li>
+              <li><a href="mailto:goodboyteja07@gmail.com">📧 Email Me</a></li>
+              <li><a href="https://wa.me/919985470971" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a></li>
+              <li><a href="https://www.linkedin.com/in/teja-goodboy-b55243353/" target="_blank" rel="noopener noreferrer">💼 LinkedIn</a></li>
+              <li><a href="https://github.com/TheKingTeja21" target="_blank" rel="noopener noreferrer">🐙 GitHub</a></li>
               <li><span style={{ color: 'var(--neon-green)', fontSize: '0.82rem' }}>🟢 Open to Work</span></li>
             </ul>
           </div>
